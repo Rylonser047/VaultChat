@@ -1,0 +1,117 @@
+{
+  "name": "vaultchat",
+  "version": "1.0.0",
+  "description": "End-to-end encrypted chat and vault — desktop app",
+  "main": "main.js",
+  "homepage": "./",
+  "scripts": {
+    "dev":            "concurrently -n server,client -c cyan,green \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server":     "cd server && npm run dev",
+    "dev:client":     "cd client && npm run dev",
+    "install:all":    "npm install && cd server && npm install && cd ../client && npm install",
+    "build":          "cd client && npm run build",
+    "electron":       "electron .",
+    "electron-dev":   "concurrently -n server,electron -c cyan,green \"npm run dev:server\" \"wait-on http://localhost:3001/api/health && electron .\"",
+    "electron-build": "npm run build && npm run rebuild-native && electron-builder",
+    "rebuild-native": "electron-builder install-app-deps",
+    "pack":           "npm run build && electron-builder --dir",
+    "dist:mac":       "npm run build && npm run rebuild-native && electron-builder --mac",
+    "dist:win":       "npm run build && npm run rebuild-native && electron-builder --win",
+    "dist:linux":     "npm run build && npm run rebuild-native && electron-builder --linux"
+  },
+  "build": {
+    "appId":       "com.vaultchat.app",
+    "productName": "VaultChat",
+    "copyright":   "Copyright © 2025 VaultChat",
+
+    "files": [
+      "main.js",
+      "preload.js",
+      "server/**/*",
+      "client/build/**/*",
+      "node_modules/**/*",
+      "assets/**/*",
+      "!server/vaultchat.db",
+      "!**/*.log",
+      "!**/.DS_Store",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,readme.md,test,__tests__,tests,powered-test,example,examples}",
+      "!**/node_modules/.cache",
+      "!**/{.eslintrc,.babelrc,.editorconfig}"
+    ],
+
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**/*",
+      "node_modules/bcrypt/**/*",
+      "node_modules/@mapbox/node-pre-gyp/**/*"
+    ],
+
+    "directories": {
+      "buildResources": "assets",
+      "output":         "dist-electron"
+    },
+
+    "npmRebuild": true,
+
+    "mac": {
+      "category":          "public.app-category.productivity",
+      "icon":              "assets/icon.icns",
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] },
+        { "target": "zip", "arch": ["arm64", "x64"] }
+      ],
+      "darkModeSupport": true,
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements":            "assets/entitlements.mac.plist",
+      "entitlementsInherit":     "assets/entitlements.mac.plist"
+    },
+
+    "dmg": {
+      "title":       "${productName} ${version}",
+      "background":  "assets/dmg-background.png",
+      "window":      { "width": 540, "height": 380 },
+      "contents": [
+        { "x": 130, "y": 190, "type": "file" },
+        { "x": 410, "y": 190, "type": "link", "path": "/Applications" }
+      ]
+    },
+
+    "win": {
+      "icon":           "assets/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "publisherName":  "VaultChat"
+    },
+
+    "nsis": {
+      "oneClick":              false,
+      "perMachine":            false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+
+    "linux": {
+      "icon":       "assets/icon.png",
+      "category":   "Office",
+      "target": [
+        { "target": "AppImage", "arch": ["x64"] },
+        { "target": "deb",      "arch": ["x64"] }
+      ]
+    },
+
+    "publish": {
+      "provider": "github",
+      "releaseType": "release"
+    }
+  },
+  "devDependencies": {
+    "concurrently":    "^8.2.2",
+    "electron":        "^32.0.0",
+    "electron-builder": "^24.13.3",
+    "wait-on":         "^7.2.0"
+  }
+}
